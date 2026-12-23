@@ -1,0 +1,16 @@
+/*
+!/.gitignore
+!/.gitattributes
+!/app/
+/app/*
+!/app/*.py
+!/app/index.html
+!/Development/
+/Development/*
+!/Development/setup_runtime.py
+!/Development/package.py
+!/start.py
+!/*.cmd
+!/requirements.txt
+!/README.md
+!/CHANGELOG.md

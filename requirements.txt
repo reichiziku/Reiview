@@ -1,0 +1,3 @@
+numpy==2.5.5
+OpenImageIO==3.2.3.0
+opencolorio==2.6.0
