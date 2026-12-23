@@ -14,3 +14,7 @@
 !/requirements.txt
 !/README.md
 !/CHANGELOG.md
+!/Install-Reiview.ps1
+!/docs/
+/docs/*
+!/docs/banner.svg

@@ -1,66 +1,156 @@
-# Reiview 1.0 · Windows x64
+![Reiview — Frame review for CG and VFX](docs/banner.svg)
 
-Local image sequence review with EXR passes, frame annotations, numbered pins and portable project installs.
+<p align="center">
+  <a href="#english">English</a>　·　<a href="#japanese">日本語</a>　·　<a href="https://github.com/reichiziku/Reiview/releases/download/v1.0/Reiview-1.0-Windows-x64.zip"><b>Download for Windows x64</b></a>　·　<a href="https://github.com/reichiziku/Reiview/releases/tag/v1.0">v1.0</a>
+</p>
 
-## Windows release
+<a id="english"></a>
+## English
 
-Extract the entire folder to a writable location. Python 3.12, NumPy, OpenImageIO and OpenColorIO are included. Run Review.cmd. The local server binds to 127.0.0.1 starting at port 8742. Closing its console stops the server. The web interface defaults to English. Select 日本語 in the header for Japanese.
+Review a numbered image sequence, switch EXR passes without losing your frame, and pin a note exactly where a change is needed. Reiview runs locally on Windows and stores previews and annotations alongside the project. The portable build includes Python and the imaging libraries.
 
-## Project-local installation (recommended for network projects)
+### First review
 
-Drop a project root onto Install.cmd or run the following from the master installation.
+1. [Download the Windows ZIP](https://github.com/reichiziku/Reiview/releases/download/v1.0/Reiview-1.0-Windows-x64.zip) and extract it to a writable folder. The green **Code → Download ZIP** button gives you source files only.
+2. Drop your project folder onto **Install.cmd**. Reiview creates a portable **`_Reiview`** folder inside it. Do this once per project.
+3. Drop a folder containing one numbered sequence, or a single image, onto **`_Reiview\Import.cmd`**. The viewer opens in your browser. Use **`_Reiview\Review.cmd`** to return later.
+4. Press **P**, click the image, type a note and press **Ctrl + Enter**. Click the pin to find its card. Choose **This frame only** for a one-frame fix.
 
-    runtime\python.exe -B -X utf8 start.py install "D:\Show"
+For a quick review without a project copy, use **Import.cmd** directly in the extracted folder. Keep the console open while reviewing. Switch between English and Japanese in the header.
 
-The program creates a self-contained _Reiview folder. It includes its own runtime, source, History and Projects. Import.cmd uses the project name regardless of where the frames came from. Open Review.cmd in the same folder. A separate localhost port is chosen when the master is open. No external download or running master is required. The folder remains portable after a move. Store originals outside _Reiview. Closing viewers and removing _Reiview removes all review data and any custom code, so export wanted changes first. The installer refuses to overwrite an existing copy. Installation is a snapshot and does not sync with the master. ExportChanges.cmd records changes against the installed snapshot.
+### PowerShell installation
 
-## Central library (optional)
+Open PowerShell **in the project folder** and run the following commands. The [installer](Install-Reiview.ps1) downloads the v1.0 archive, checks SHA-256 and stops if `_Reiview` already exists. No GitHub account, Git or system Python is required.
 
-Drop a project root onto Connect.cmd once. This creates a small _Review directory in the source project with launchers and reiview.json. Use _Review/Import.cmd for every shot belonging to this project, even when the input files come from different folders. Drop a single image or a folder containing one numbered sequence. Run _Review/Review.cmd to open the latest version. Reconnect after moving the installation. Skip _Review when cloning a project under a new name.
+```powershell
+$setup = Join-Path $env:TEMP 'Install-Reiview.ps1'
+Invoke-WebRequest -UseBasicParsing 'https://github.com/reichiziku/Reiview/releases/download/v1.0/Install-Reiview.ps1' -OutFile $setup
+& $setup -Project (Get-Location).ProviderPath
+```
 
-The main Import.cmd groups by the parent directory of the source. For consistent grouping, use the connected launcher or an explicit project key. Shot names default to the input folder name without a trailing _vNN. Pass --shot for generic folder names. Each import creates a version.
+If your workstation restricts PowerShell scripts, use **Install.cmd** from the extracted ZIP. For an offline installation, place the [ZIP](https://github.com/reichiziku/Reiview/releases/download/v1.0/Reiview-1.0-Windows-x64.zip) and [checksum](https://github.com/reichiziku/Reiview/releases/download/v1.0/Reiview-1.0-Windows-x64.zip.sha256) together and pass `-Archive 'D:\Tools\Reiview-1.0-Windows-x64.zip'` to the installer.
 
-## Storage and cleanup
+<details>
+<summary>Already have the extracted ZIP? Install from a terminal without a PowerShell script</summary>
 
-All generated project files are under Projects/<project-key>. A connected project's key is recorded in _Review/reiview.json. Each <shot>/<version> contains clip.json, frames/, passes.json and passes/ for EXR layers, notes.json and exports/ for saved PNGs. Save PNG writes to this folder and reports the path. The user controls the destination of drag-and-drop copies. Media responses request no browser disk caching. Drafts live in the current browser tab session. Save all before closing it.
+Run this from the extracted Reiview folder. Replace the example path with your existing project directory.
 
-Close the project tabs and stop its variant before removing Projects/<project-key>. This removes its previews, exported PNGs, notes, local code variant and variant history together. Keep any wanted notes or code exports first. The source project only contains launcher files in _Review. The app never moves or deletes source renders on import. Never put original renders inside the disposable project cache.
+```powershell
+.\runtime\python.exe -B -X utf8 start.py install "D:\Show"
+```
 
-## Review
+</details>
 
-Send to Codex gathers open, unmarked notes for every frame and pass of this version plus drafts in this tab. Click the card to copy and paste into chat, or drag the whole card into the chat field. Neither action submits a chat message. After sending, click Mark sent to exclude only the saved notes from that batch from future New selections. Drafts stay pending until saved. All open includes previously marked notes. The sent status is shared by users of the same notes file. Existing notes without a sent timestamp start unmarked. Refresh to pick up other workstations’ notes.
+### Review controls
 
-Open, Resolved and Trash are separate views per pass. Resolve moves a card to Resolved and removes its markup from normal playback, timeline and session handoff. Click a resolved card to inspect its markup. Reopen restores it to Open. Delete moves a note to Trash. Restore returns it to its former status. Delete forever requires confirmation and removes the record from notes.json. Previously exported PNGs are independent files.
+| Action | Shortcut |
+| --- | --- |
+| Play / pause · step one frame | **Space** · **← / →** |
+| Zoom · pan | Mouse wheel · middle-button drag |
+| Pin · comment · save | **P** · **C** · **Ctrl + Enter** |
+| Brush · rectangle · ellipse | **B** · **R** · **E** |
+| Line · arrow · constrain angle or proportions | **L** · **A** · **Shift** |
+| Hide / show markup · fullscreen | **M** · **F** |
+| Undo / redo unsaved strokes | **Ctrl + Z** · **Ctrl + Shift + Z** |
 
-Choose Pin (P), click an image location, type a note, and press Ctrl+Enter. Each pin is a separate saved note with a number unique within its frame and pass. Click a pin to locate its card or a card to highlight its pin. Resolve hides a pin. Draft drawings stay separate when posting pins.
+**Notes** belong to a version, pass and frame. Resolve a note to hide its markup, reopen it from **Resolved**, or restore deleted notes from **Trash**. **Save PNG** writes an annotated frame to the version’s `exports` folder.
 
-Tools include brush (B), rectangle (R), ellipse (E), line (L), arrow (A) and pan (H). Shift constrains proportions or angle. S/M/L sets stroke width. Ctrl+Z and Ctrl+Shift+Z undo and redo unsaved strokes. Hide markup / Show markup (M) toggles saved marks, drafts and pins without deleting data.
+**Send to Codex** copies or drags open notes across passes into a chat. Review the text before sending. It can include local paths, filenames and note IDs. Saved drawings reference the local notes file, so use PNG for someone without access to the project. **Mark sent** excludes those saved notes from the next batch. Reiview never submits the chat message itself.
 
-Space toggles playback. Left and right arrows step frames. Scroll to zoom and drag with the middle mouse button to pan. C focuses the comment box. Ctrl+Enter saves a note. Switch layers with the pass menu. Notes and drafts belong to the selected pass. Drag a note or the Send to Codex card to chat. Shift requests a PNG where supported. Large selections fall back to text.
+### Formats and storage
 
-## EXR
+- **EXR** — flat, single-part RGB/RGBA with named passes. Includes Alpha, depth, normals and Cryptomatte ID previews when present. No deep EXR, multipart EXR or matte extraction.
+- **Color** — EXR with an ACEScg tag uses ACEScg input. The fallback is Linear Rec.709. The display transform is ACES 1.0 SDR Video. JPEG previews are for review. Keep the original EXRs for grading.
+- **JPG, PNG, TIFF** — RGB input treated as sRGB. Arnold frame rate is used when available. Default playback is 24 fps.
+- **Local playback** — the server listens on `127.0.0.1` starting at port 8742. On a shared drive, each person launches their own local viewer. Refresh to see others’ saved notes. The current pass is preloaded in browser memory.
 
-Single-part flat RGB/RGBA EXR with named layers, plus JPG, PNG and TIFF images. No deep or multipart support. Previews are JPEG. ACEScg metadata selects ACEScg input, otherwise the default is Linear Rec.709. The display transform is ACES 1.0 SDR Video. Arnold fps is read when available, with a fallback of 24. Depth uses a fixed range derived from the first frame. Nearby surfaces appear brighter. Cryptomatte previews visualize weighted IDs without matte extraction. Pass names determine interpretation. The browser preloads the selected pass.
+```text
+Project/
+├── renders/                       Original frames
+└── _Reiview/
+    ├── Import.cmd · Review.cmd
+    ├── Projects/<project>/<shot>/v001/
+    │   ├── frames/ · passes/      JPEG previews
+    │   ├── clip.json · passes.json
+    │   ├── notes.json             Notes, pins and drawings
+    │   └── exports/               Annotated PNGs
+    └── History/                   Local code changes
+```
 
-## Local changes
+Each import creates a new version. **Save all** before closing the tab. Drafts are session-only. Keep originals outside `_Reiview`. Removing that folder also removes notes, exports and local customizations. Archive anything you want to keep first.
 
-Run _Review/Customize.cmd once to create Projects/<project-key>/_Variant. It has its own app, History and Projects subfolders and uses the main runtime. Launch through _Review. The variant starts with an empty library. Rename _Variant while stopped to switch back. For older connected projects, preserve any legacy _Review/Variant and reconnect before using this version.
+<a id="japanese"></a>
+## 日本語
 
-Review and Import record source changes in History/Snapshots and History/log.jsonl at startup. ExportChanges.cmd creates one JSON in History/Exports with changed source files before and after edits. For a project variant, use its launcher and its History directory. Source tracking includes app text files, start.py and root CMD launchers. Binary assets and project data are excluded. Inspect changes before sharing. Resolve conflicts manually.
+Reiview は、CG・VFX 制作向けの Windows 用ローカルレビューツールです。連番画像を再生し、同じフレームのまま EXR のパスを切り替えて、修正箇所に直接ピンを打てます。プレビューやコメントはプロジェクト内に保存されます。
 
-## Command line
+### はじめて使うとき
 
-    runtime\python.exe -B -X utf8 start.py publish --root "D:\Show" --shot "sh010" --fps 29.97 --open "D:\Show\render\sh010_v02"
-    runtime\python.exe -B -X utf8 start.py history --inspect "D:\Changes\Reiview-changes.json"
+1. [Windows 版 ZIP](https://github.com/reichiziku/Reiview/releases/download/v1.0/Reiview-1.0-Windows-x64.zip) をダウンロードし、書き込み可能な場所に展開します。GitHub の緑色の **Code → Download ZIP** には実行環境が含まれていません。
+2. プロジェクトのフォルダーを **Install.cmd** にドラッグ＆ドロップします。フォルダー内に **`_Reiview`** が作成されます。インストールはプロジェクトごとに一度だけです。
+3. 連番画像が1種類入ったフォルダー、または静止画1枚を **`_Reiview\Import.cmd`** にドロップします。ブラウザーでビューアーが開きます。次回からは **`_Reiview\Review.cmd`** で開けます。
+4. 画面上部で **日本語** を選択します。**P** キーを押して修正箇所をクリックし、コメントを入力して **Ctrl + Enter** で保存します。特定のフレームだけを修正する場合は「このフレームのみ」を選択してください。
 
-Use --project instead of --root for an explicit project key. Use --space "ACEScg" for an EXR input override.
+一時的に確認するだけなら、展開先の **Import.cmd** に直接ドロップできます。レビュー中はコンソールを開いたままにしてください。
 
-## Building from source
+### PowerShell でインストール
 
-Use a standard Windows x64 CPython 3.12 installation with pip. Run these commands in the repository root.
+**プロジェクトのルートフォルダー** で PowerShell を開き、以下を実行します。[インストーラー](Install-Reiview.ps1) は v1.0 の ZIP を取得し、SHA-256 を照合します。既存の `_Reiview` は上書きしません。GitHub アカウント、Git、Python の事前インストールは不要です。
 
-    py -3.12 Development/setup_runtime.py
-    py -3.12 Development/package.py
-    Review.cmd
+```powershell
+$setup = Join-Path $env:TEMP 'Install-Reiview.ps1'
+Invoke-WebRequest -UseBasicParsing 'https://github.com/reichiziku/Reiview/releases/download/v1.0/Install-Reiview.ps1' -OutFile $setup
+& $setup -Project (Get-Location).ProviderPath
+```
 
-The setup script downloads pinned wheels into runtime/packages. The packaging script initializes the local history baseline and creates the standalone Windows ZIP under Releases. The repository excludes runtime binaries, local history, media, caches, comments and release archives. Keep the Windows ZIP separately for offline use.
+社内の設定でスクリプトの実行が制限されている場合は、ZIP を展開して **Install.cmd** を使用してください。オフライン環境では ZIP と [チェックサム](https://github.com/reichiziku/Reiview/releases/download/v1.0/Reiview-1.0-Windows-x64.zip.sha256) を同じ場所に保存し、インストーラーに `-Archive 'D:\Tools\Reiview-1.0-Windows-x64.zip'` を指定します。
+
+<details>
+<summary>展開済みの ZIP からコマンドでインストールする場合</summary>
+
+展開した Reiview フォルダーで、下記のパスを既存のプロジェクトフォルダーに変更して実行します。
+
+```powershell
+.\runtime\python.exe -B -X utf8 start.py install "D:\Show"
+```
+
+</details>
+
+### 主な操作
+
+| 操作 | ショートカット |
+| --- | --- |
+| 再生・一時停止 ／ コマ送り | **Space** ／ **←・→** |
+| ズーム ／ 画面の移動 | ホイール ／ 中ボタンドラッグ |
+| ピン ／ コメント ／ 保存 | **P** ／ **C** ／ **Ctrl + Enter** |
+| ブラシ ／ 長方形 ／ 楕円 | **B** ／ **R** ／ **E** |
+| 直線 ／ 矢印 ／ 角度・縦横比の固定 | **L** ／ **A** ／ **Shift** |
+| 注釈の表示切り替え ／ 全画面表示 | **M** ／ **F** |
+| 未保存の描画を元に戻す ／ やり直す | **Ctrl + Z** ／ **Ctrl + Shift + Z** |
+
+**コメント**はバージョン、パス、フレームごとに保存されます。ピンをクリックすると対応するカードが表示されます。解決したコメントは「解決済み」から再開でき、削除したコメントは「ゴミ箱」から復元できます。「PNG を保存」で注釈付き画像を `exports` に書き出せます。
+
+**「Codex に送る」** をクリックすると、全パスの未送信コメントをまとめてコピーできます。カードをチャット欄にドラッグすることもできます。ファイル名やローカルパスが含まれるため、送信前に内容を確認してください。チャットへの送信は手動です。送信後に「送信済みにする」を押すと、次回の対象から外れます。共有フォルダーにアクセスできない相手には注釈付き PNG を使用してください。
+
+### 対応形式とデータ管理
+
+- **EXR** — シングルパートの RGB／RGBA と名前付きパスに対応。アルファ、深度、法線、Cryptomatte の ID を確認できます。Deep EXR、マルチパート EXR、マット抽出には対応していません。
+- **色管理** — ACEScg の記載がある EXR は ACEScg、それ以外は Linear Rec.709 として扱います。表示変換は ACES 1.0 SDR Video です。JPEG プレビューは確認用です。カラーグレーディングには元の EXR を使用してください。
+- **JPG・PNG・TIFF** — RGB 画像を sRGB として扱います。再生速度には Arnold のフレームレートを使用し、取得できない場合は 24 fps になります。
+- **共有ドライブ** — 各自の PC で **Review.cmd** を起動します。他の人のコメントを反映するにはページを再読み込みしてください。選択中のパスはブラウザーのメモリに読み込まれます。
+
+インポートのたびに新しいバージョンが作成されます。下書きはタブを閉じる前に「すべて保存」で保存してください。元のレンダー画像は `_Reiview` の外に置いてください。**`_Reiview` を削除すると、コメント、書き出した PNG、ローカルの変更履歴も消えます。** 必要なデータは先にバックアップしてください。
+
+---
+
+### Developer notes · 開発者向け
+
+Windows x64 / CPython 3.12 with pip · Windows x64 版の CPython 3.12 と pip を使用します。
+
+```powershell
+py -3.12 Development/setup_runtime.py
+py -3.12 Development/package.py
+.\Review.cmd
+```
+
+[Changelog](CHANGELOG.md) · [Release files / リリース一覧](https://github.com/reichiziku/Reiview/releases)

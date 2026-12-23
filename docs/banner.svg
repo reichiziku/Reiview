@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="248" viewBox="0 0 1120 248" role="img" aria-label="Reiview · Frame review for CG and VFX">
+<defs>
+ <linearGradient id="bg" x2="1" y2=".2"><stop stop-color="#15151d"/><stop offset="1" stop-color="#272338"/></linearGradient>
+ <radialGradient id="orb" cx=".3" cy=".24" r=".79"><stop stop-color="#ffe0b9"/><stop offset=".38" stop-color="#ff896e"/><stop offset=".82" stop-color="#a13f57"/><stop offset="1" stop-color="#48283f"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#9285b5" opacity=".17"/></pattern>
+</defs>
+<rect width="1120" height="248" rx="18" fill="url(#bg)"/>
+<g transform="translate(48 43) scale(2.8)"><path fill="#ff795e" d="M2 5h17a9 9 0 0 1 4 17l6 6h-9L10 17h9a3 3 0 0 0 0-6H2z"/><path fill="#fff5e9" d="M2 16h6v12H2z"/></g>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="147" y="111" fill="#fff5e9" font-size="76" font-weight="700" letter-spacing="-3">Rei<tspan fill="#ff896e">view</tspan></text>
+<text x="54" y="168" font-size="25" fill="#e8e3f6">Frame review for CG and VFX</text>
+<text x="55" y="205" font-size="14" fill="#aba3c7" letter-spacing="2">WINDOWS x64   /   LOCAL   /   EN + JA</text>
+<rect x="540" y="25" width="540" height="196" rx="12" fill="#11111b"/>
+<rect x="540" y="25" width="540" height="158" rx="12" fill="url(#grid)"/>
+<ellipse cx="808" cy="161" rx="105" ry="9" fill="#090913"/>
+<circle cx="791" cy="100" r="65" fill="url(#orb)"/>
+<path d="M696 48H678V66 M678 136V154H696 M890 48H908V66 M908 136V154H890" stroke="#9586c9" stroke-width="2" fill="none"/>
+<circle cx="836" cy="79" r="14" fill="#ffe28e" stroke="#231e30" stroke-width="2"/>
+<text x="836" y="84" fill="#15151d" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<path d="M560 198H1059" stroke="#48405d" stroke-width="4"/><path d="M560 198H852" stroke="#bcacff" stroke-width="4"/>
+<path d="M852 185V211" stroke="#fff5e9" stroke-width="3"/>
+<text x="562" y="54" fill="#82e5cd" font-size="14">Beauty</text><text x="1000" y="54" fill="#c1b6eb" font-size="14">#0042</text>
+</g></svg>
