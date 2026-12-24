@@ -24,7 +24,7 @@ def save(path,data):
 def init(label='main'):
     if baseline.exists():raise FileExistsError(baseline)
     files=snapshot()
-    save(baseline,dict(version='1.0',label=label,created=now(),hash=digest(files),files=files))
+    save(baseline,dict(version='1.1',label=label,created=now(),hash=digest(files),files=files))
     save(history/'state.json',{'hash':digest(files)})
 def record(export=False,description=''):
     original=json.loads(baseline.read_text('utf8'))

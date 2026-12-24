@@ -1,6 +1,6 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import re,json,threading,webbrowser,sys,uuid,datetime,urllib.request
+import os,re,json,threading,webbrowser,sys,uuid,datetime,urllib.request
 from model import app,library,read,versions,meta
 from contextlib import contextmanager
 lock=threading.Lock()
@@ -25,10 +25,56 @@ def note_lock(folder):
 host='127.0.0.1:8742'
 url='http://'+host
 catalog={}
+state = Path(os.environ.get('LOCALAPPDATA') or Path.home()) / 'Reiview'
+
+def library_config():
+    settings = os.environ.get('REIVIEW_SERVER_CONFIG')
+    return (read(Path(settings)) or {}) if settings else {}
+
+
+def registered_roots():
+    roots = [(library, None)]
+    settings = library_config()
+    entries = list(settings.get('libraries', []))
+    folders = [state / 'Libraries']
+    if os.environ.get('REIVIEW_SERVER_CONFIG'):
+        folders.append(app.parent / 'History' / 'ConnectedLibraries')
+    for folder in folders:
+        for path in folder.glob('*.json'):
+            try:
+                entries.append(read(path))
+            except (OSError, ValueError):
+                continue
+    seen = {library}
+    for item in entries:
+        if not isinstance(item, dict) or not isinstance(item.get('path'), str):
+            continue
+        root = Path(item['path'])
+        if root.is_absolute() and root not in seen:
+            seen.add(root)
+            roots.append((root, item.get('label')))
+    return roots
+
+
 def refresh():
-    data=sorted([meta(d) for d in versions()],key=lambda m:m['rev'])
-    catalog.update({m['id']:Path(m['notes']).parent for m in data})
-    return data
+    global catalog
+    clips = {}
+    for root, label in registered_roots():
+        try:
+            for folder in versions(root):
+                try:
+                    item = meta(folder, root)
+                except (OSError, ValueError, TypeError):
+                    continue
+                if label:
+                    item['project'] = f"{label} / {item['project']}"
+                clips.setdefault(item['id'], item)
+        except OSError:
+            continue
+    catalog = {key: Path(item['notes']).parent for key, item in clips.items()}
+    return sorted(clips.values(), key=lambda item: item['rev'])
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a):pass
     def send(self,b,t='application/json'):
@@ -43,7 +89,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host')!=host:return self.send_error(403)
         if self.path=='/':return self.send((app/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if self.path=='/session':return self.send(session)
         if self.path=='/identity':return self.send(str(library))
+        if self.path=='/libraries':return self.send([str(root) for root, _ in registered_roots()])
         if self.path=='/clips':
             return self.send(refresh())
         try:
@@ -132,26 +180,80 @@ class LocalServer(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
         super().server_bind()
 
-def launch(uid='',quiet=False):
-    global host,url
-    for port in range(8742,8792):
-        host=f'127.0.0.1:{port}'
-        url='http://'+host
-        target=url+'/'+('#'+uid if uid else '')
-        try:server=LocalServer(('127.0.0.1',port),Handler)
-        except OSError:
-            try:
-                with urllib.request.urlopen(url+'/identity',timeout=1) as r:
-                    if json.load(r)!=str(library):continue
-            except Exception:continue
-            if not quiet:webbrowser.open(target)
-            print(target,flush=True)
-            return
-        print(target,flush=True)
-        if not quiet:webbrowser.open(target)
-        server.serve_forever()
-        return
-    raise OSError('No available review port')
+class LegacyLinkHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.headers.get('Host') != f'127.0.0.1:{self.server.server_port}':
+            return self.send_error(403)
+        if self.path != '/':
+            return self.send_error(404)
+        self.send_response(302)
+        self.send_header('Location', url + '/')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+
+def start_legacy_links():
+    for port in library_config().get('legacy_ports', []):
+        try:
+            redirect = LocalServer(('127.0.0.1', port), LegacyLinkHandler)
+        except OSError as error:
+            print(f'Could not start legacy link port {port}: {error}', file=sys.stderr)
+            continue
+        threading.Thread(target=redirect.serve_forever, daemon=True).start()
+
+
+def launch(uid='', quiet=False):
+    global host, url, session
+    from history import save
+    from model import project_id
+    state.mkdir(parents=True, exist_ok=True)
+    owner = app.parent
+    label = owner.parent.name if owner.name == '_Reiview' else owner.name
+    save(state / 'Libraries' / (project_id(owner) + '.json'),
+         {'path': str(library), 'label': label})
+    server = None
+    # Serialize simultaneous launches across independent portable copies.
+    with note_lock(state):
+        marker = state / 'server.json'
+        try:
+            previous = read(marker)
+            port = previous['port']
+            if type(port) is not int or not 8742 <= port < 8792:
+                raise ValueError()
+            url = f'http://127.0.0.1:{port}'
+            client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with client.open(url + '/session', timeout=2) as response:
+                if json.loads(response.read(128)) != previous['session']:
+                    raise ValueError()
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            for port in range(8742, 8792):
+                host = f'127.0.0.1:{port}'
+                url = 'http://' + host
+                try:
+                    server = LocalServer(('127.0.0.1', port), Handler)
+                    break
+                except OSError:
+                    continue
+            if server is None:
+                raise OSError('No available review port')
+            session = uuid.uuid4().hex
+            save(marker, {'port': port, 'session': session})
+            start_legacy_links()
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+    target = url + '/' + ('#' + uid if uid else '')
+    print(target, flush=True)
+    if not quiet:
+        webbrowser.open(target)
+    if server:
+        try:
+            while worker.is_alive():
+                worker.join(1)
+        finally:
+            server.shutdown()
+            server.server_close()
+
 if __name__=='__main__':
     uid=''
     if '--project' in sys.argv:

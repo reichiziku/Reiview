@@ -1,7 +1,19 @@
 from pathlib import Path
 import sys,json,shutil,uuid,zipfile
-from model import app,slug
+from model import app,project_id,slug
 import history
+
+def register_project(project):
+    registry = app.parent / 'History' / 'ConnectedLibraries'
+    if not registry.is_dir():
+        return
+    project = Path(project).resolve(strict=True)
+    library = project / '_Reiview' / 'Projects'
+    if not library.is_dir():
+        raise ValueError(f'Project library not found: {library}')
+    history.save(registry / (project_id(project) + '.json'),
+                 {'path': str(library), 'label': project.name})
+
 
 def install(folder):
     project=Path(folder).resolve(strict=True)
@@ -46,8 +58,12 @@ def install(folder):
         if temp.exists() and temp.resolve().parent==project and temp.name.startswith('.reiview-install-'):
             shutil.rmtree(temp)
         raise
+    register_project(project)
     print(dest,flush=True)
 
 if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--register-existing':
+        register_project(sys.argv[2])
+        raise SystemExit(0)
     if len(sys.argv)!=2:raise SystemExit('Pass one project root folder.')
     install(sys.argv[1])

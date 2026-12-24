@@ -1,5 +1,10 @@
 # Reiview
 
+## 1.1
+
+- Share a single local viewer across portable installations and imports, including when port 8742 is busy.
+- Keep notes and images in their original projects.
+
 ## 1.0
 
 First stable release. Earlier version numbers were internal development builds.

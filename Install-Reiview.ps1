@@ -8,7 +8,7 @@ $projectPath = (Get-Item -LiteralPath $Project).FullName
 if (!(Test-Path -LiteralPath $projectPath -PathType Container)) { throw 'Choose an existing project folder.' }
 $destination = Join-Path $projectPath '_Reiview'
 if (Test-Path -LiteralPath $destination) { throw "Existing installation left intact: $destination" }
-$version = '1.0'
+$version = '1.1'
 $name = "Reiview-$version-Windows-x64.zip"
 $url = "https://github.com/reichiziku/Reiview/releases/download/v$version"
 $stage = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ('Reiview-' + [guid]::NewGuid().ToString('N')))

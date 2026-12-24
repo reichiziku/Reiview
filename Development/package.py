@@ -3,14 +3,14 @@ import sys,zipfile,json,re
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(base/'app'))
 import history
-version='1.0'
+version='1.1'
 files=history.snapshot()
 for name,content in files.items():
     if re.search(r'[\u0400-\u04ff]',content):raise ValueError(name)
 if not history.baseline.exists():history.init()
 original=json.loads(history.baseline.read_text('utf8'))
 if original['version']!=version:
-    history.record(True,'Freeze Reiview 1.0 with coral and ivory branding')
+    history.record(True,'Release 1.1 shared local server')
     archive=history.history/'Snapshots'/('release-'+original['version']+'.json')
     if archive.exists():raise FileExistsError(archive)
     history.baseline.rename(archive)

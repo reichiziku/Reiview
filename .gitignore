@@ -18,3 +18,4 @@
 !/docs/
 /docs/*
 !/docs/banner.svg
+!/Development/test_shared.py
